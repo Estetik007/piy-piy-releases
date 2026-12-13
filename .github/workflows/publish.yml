@@ -1,0 +1,31 @@
+name: Stage piy-piy game 0.1.39
+
+on:
+  push:
+    branches: [release-publish-v0.1.39]
+    paths: ['release-files/**']
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the update
+        working-directory: release-files
+        run: |
+          set -euo pipefail
+          sha256sum -c SHA256SUMS.txt
+          jq -e '.game_version == "0.1.39" and .version == "0.1.38"' channel.json
+      - name: Upload the checked files to the draft
+        working-directory: release-files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases/480562766" | jq -e '.draft and .tag_name == "v0.1.39"'
+          gh release upload v0.1.39 channel.json SHA256SUMS.txt piy-piy-setup-0.1.39-x64.exe piy-piy-full-0.1.39-x64.exe piy-piy-0.1.39-x64.zip piy-piy.exe-0.1.39-x64.zip piy-piy.pck-0.1.39-x64.zip --repo "$GITHUB_REPOSITORY"
