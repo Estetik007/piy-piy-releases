@@ -73,7 +73,9 @@ def article(source, channel, previous, base, assets):
         if "image" in section:
             photos.append(section["image"])
     require(body(story) != body(previous.get("article") or {}), "Cannot recycle the previous article")
-    require(1 <= len(photos) <= 8, "Include at least one game screenshot")
+    require(len(photos) <= 8, "Too many screenshots")
+    if game == "0.2.0":
+        require(photos, "0.2.0 requires screenshots of the actual game")
     seen = set()
     for photo in photos:
         require(photo.keys() <= {"url","caption"}, "Unknown photo fields")
@@ -91,6 +93,36 @@ def article(source, channel, previous, base, assets):
         photo["url"] = copy_text(base + name, 650)
         photo["caption"] = copy_text(photo["caption"], 220)
     channel.update(article_kind="game", article_version=game, article_revision=revision, article=story)
+
+
+def checked_archive(channel, previous_issues, previous):
+    game = channel["game_version"]
+    require(channel["article_kind"] == "game" and channel["article_version"] == game,
+            "The cover must feature the current game")
+    current = dict(version=game, kind="game", revision=channel["article_revision"],
+                   date=channel["date"], article=channel["article"])
+    index = {}
+    for item in previous_issues:
+        key = item.get("kind") or "game", item["version"]
+        require(key not in index, "Duplicate archived article")
+        index[key] = item
+    # A missing previous index must not erase the last game article.
+    prior = previous.get("article_version")
+    if prior and previous.get("article_kind") == "game":
+        index.setdefault(("game", prior), dict(version=prior, kind="game",
+                         revision=previous.get("article_revision", 0), date=previous["date"],
+                         article=previous["article"]))
+    index.pop(("game", game), None)
+    new_title = " ".join(current["article"]["title"].casefold().split())
+    new_body = body(current["article"])
+    for (kind, number), item in index.items():
+        if kind == "game":
+            require(version(number) < version(game), "A newer game would hide the current cover")
+        old = item.get("article")
+        if old:
+            require(" ".join(old["title"].casefold().split()) != new_title, "Duplicate headline")
+            require(body(old) != new_body, "Duplicate article body")
+    return [current, *index.values()]
 
 
 def prepare(source, output, previous, repo, release, previous_issues):
@@ -145,12 +177,8 @@ def prepare(source, output, previous, repo, release, previous_issues):
         assets.add(full)
     inputs = {"manifest.json", "story.json"} if has_story else {"manifest.json"}
     require({p.name for p in source.iterdir()} == assets | inputs, "Unexpected payload")
-    index = {issue["version"]: issue for issue in previous_issues}
-    index[game] = {
-        "version": game, "kind": "game", "revision": channel["article_revision"],
-        "date": channel["date"], "article": channel["article"],
-    }
-    archive = (json.dumps(list(index.values()), ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+    issues = checked_archive(channel, previous_issues, previous)
+    archive = (json.dumps(issues, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
     require(len(archive) <= 16 * 1024**2, "News archive exceeds launcher limit")
     raw = (json.dumps(channel, ensure_ascii=False, indent=2) + "\n").encode()
     require(len(raw) <= 65536, "Channel exceeds the launcher's 64 KiB limit")
