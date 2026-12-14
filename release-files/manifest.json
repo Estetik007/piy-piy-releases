@@ -1,0 +1,32 @@
+{
+  "version": "0.2.0",
+  "game_version": "0.2.0",
+  "date": "2026-12-14",
+  "size": 46867816,
+  "sha256": "e83e9b69f8d36de634fb7fb7bc1f4401a9ba27da996b70b70fc6b3cb9defab99",
+  "url": "https://github.com/Estetik007/piy-piy-releases/releases/download/v0.2.0/piy-piy-0.2.0-x64.zip",
+  "game_files": {
+    "piy-piy.exe": {
+      "size": 109641216,
+      "sha256": "fd632533f5f8dca93ad4e49ed96370ba291a0d112bed5de64c399db27a6b6ef8",
+      "archive": {
+        "size": 38196068,
+        "sha256": "133be269b62a453bb58b8f962c883f55420c8c684099b94246c94a1126bc4698",
+        "url": "https://github.com/Estetik007/piy-piy-releases/releases/download/v0.2.0/piy-piy.exe-0.2.0-x64.zip"
+      }
+    },
+    "piy-piy.pck": {
+      "size": 8920140,
+      "sha256": "5236346aaac55c3dcf79c05ff83bbfe8d88f5637b78b1fab24cbb418eaac8851",
+      "archive": {
+        "size": 8671770,
+        "sha256": "19e69e8b904b33320138ab267039bbf846724b4baea1a72b25109fd3894e1098",
+        "url": "https://github.com/Estetik007/piy-piy-releases/releases/download/v0.2.0/piy-piy.pck-0.2.0-x64.zip"
+      }
+    }
+  },
+  "installer": {
+    "size": 28976409,
+    "sha256": "a2bbdc2dd041be4d3c8f328ee1853172d7586acd1147bd8343e448136e41d6ba"
+  }
+}
